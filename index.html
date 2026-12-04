@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>NutriTrack</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">N</span>
+      <span>NutriTrack</span>
+    </div>
+
+    <nav>
+      <button class="nav-button active" data-view="dashboard">Dashboard</button>
+      <button class="nav-button" data-view="history">History</button>
+      <button class="nav-button" data-view="foods">Food Library</button>
+      <button class="nav-button" data-view="settings">Settings</button>
+    </nav>
+
+    <div class="sidebar-actions">
+      <button id="theme-button" class="secondary-button">Toggle theme</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Nutrition overview</p>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+
+      <div class="date-controls">
+        <button id="previous-day" class="icon-button" aria-label="Previous day">‹</button>
+        <input type="date" id="selected-date">
+        <button id="next-day" class="icon-button" aria-label="Next day">›</button>
+        <button id="today-button" class="secondary-button">Today</button>
+      </div>
+    </header>
+
+    <section id="dashboard-view" class="view active">
+      <div class="quick-stats" id="quick-stats"></div>
+
+      <div class="dashboard-grid">
+        <article class="panel calorie-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Calories</p>
+              <h2 id="calorie-progress-text">0 / 0 kcal</h2>
+            </div>
+            <span id="calorie-status" class="status-badge">0%</span>
+          </div>
+          <div class="progress-track large">
+            <div id="calorie-progress" class="progress-fill calorie-fill"></div>
+          </div>
+        </article>
+
+        <article class="panel water-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Water</p>
+              <h2 id="water-text">0 / 0 glasses</h2>
+            </div>
+          </div>
+
+          <div class="water-actions">
+            <button class="circle-button" id="remove-water" aria-label="Remove water">−</button>
+            <div class="water-display">🥛</div>
+            <button class="circle-button" id="add-water" aria-label="Add water">+</button>
+          </div>
+
+          <div class="progress-track">
+            <div id="water-progress" class="progress-fill water-fill"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="nutrition-grid" id="nutrition-progress"></div>
+
+      <div class="dashboard-grid bottom-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Add entry</h2>
+          </div>
+
+          <form id="entry-form">
+            <div class="form-grid">
+              <label class="wide">
+                Food name
+                <input id="food-name" type="text" placeholder="Chicken breast" required>
+              </label>
+
+              <label>
+                Meal
+                <select id="meal-type">
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack">Snacks</option>
+                </select>
+              </label>
+
+              <label>
+                Calories
+                <input id="calories" type="number" min="0" step="0.1" required>
+              </label>
+
+              <label>
+                Protein (g)
+                <input id="protein" type="number" min="0" step="0.1" required>
+              </label>
+
+              <label>
+                Carbs (g)
+                <input id="carbs" type="number" min="0" step="0.1" required>
+              </label>
+
+              <label>
+                Fat (g)
+                <input id="fat" type="number" min="0" step="0.1" required>
+              </label>
+
+              <label>
+                Fibre (g)
+                <input id="fibre" type="number" min="0" step="0.1" required>
+              </label>
+            </div>
+
+            <button type="submit" class="primary-button">Add entry</button>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Quick add</h2>
+          </div>
+          <div id="quick-foods" class="quick-foods"></div>
+        </article>
+      </div>
+
+      <article class="panel entries-panel">
+        <div class="panel-heading">
+          <h2>Today's entries</h2>
+          <button id="clear-day" class="danger-text-button">Clear day</button>
+        </div>
+        <div id="entries-list"></div>
+      </article>
+    </section>
+
+    <section id="history-view" class="view">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Last 7 days</p>
+            <h2>Calorie history</h2>
+          </div>
+        </div>
+        <div id="history-chart" class="history-chart"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <h2>Daily summary</h2>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Calories</th>
+                <th>Protein</th>
+                <th>Carbs</th>
+                <th>Fat</th>
+                <th>Fibre</th>
+              </tr>
+            </thead>
+            <tbody id="history-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="foods-view" class="view">
+      <article class="panel">
+        <div class="panel-heading">
+          <h2>Food library</h2>
+          <input id="food-search" class="search-input" type="search" placeholder="Search foods">
+        </div>
+        <div id="food-library" class="food-library"></div>
+      </article>
+    </section>
+
+    <section id="settings-view" class="view">
+      <div class="settings-grid">
+        <article class="panel">
+          <h2>Daily goals</h2>
+
+          <div class="form-grid">
+            <label>Calories
+              <input id="goal-calories" type="number" min="1">
+            </label>
+            <label>Protein (g)
+              <input id="goal-protein" type="number" min="1">
+            </label>
+            <label>Carbs (g)
+              <input id="goal-carbs" type="number" min="1">
+            </label>
+            <label>Fat (g)
+              <input id="goal-fat" type="number" min="1">
+            </label>
+            <label>Fibre (g)
+              <input id="goal-fibre" type="number" min="1">
+            </label>
+            <label>Water glasses
+              <input id="goal-water" type="number" min="1">
+            </label>
+          </div>
+
+          <button id="save-goals" class="primary-button">Save goals</button>
+        </article>
+
+        <article class="panel">
+          <h2>Weight tracking</h2>
+          <div class="form-grid">
+            <label>Weight
+              <input id="weight-value" type="number" min="1" step="0.1">
+            </label>
+            <label>Unit
+              <select id="weight-unit">
+                <option value="kg">Kilograms</option>
+                <option value="lb">Pounds</option>
+              </select>
+            </label>
+          </div>
+          <button id="save-weight" class="primary-button">Save weight</button>
+          <div id="weight-history" class="weight-history"></div>
+        </article>
+
+        <article class="panel wide-panel">
+          <h2>Backup</h2>
+          <p>Export your information or restore a previously exported JSON or CSV file.</p>
+          <div class="backup-actions">
+            <button id="export-json" class="secondary-button">Export JSON</button>
+            <button id="export-csv" class="secondary-button">Export CSV</button>
+            <label class="primary-button file-button">
+              Import JSON
+              <input id="import-json" type="file" accept=".json,application/json" hidden>
+            </label>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
